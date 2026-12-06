@@ -3,82 +3,142 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Shahzaib Video Downloader — YouTube, TikTok, Instagram, Facebook</title>
-<meta name="description" content="Paste a video link from YouTube, TikTok, Instagram, Facebook, X and 1000+ sites and download the video or audio. Free, no signup.">
-<meta name="theme-color" content="#0b1020">
+<title>Online Video Downloader — YouTube, TikTok, Instagram, Facebook | Shahzaib Downloader</title>
+<meta name="description" content="Free online video downloader. Paste a link from YouTube, TikTok, Instagram, Facebook, X and 1000+ sites and save MP4 video (up to 4K) or MP3 audio. No signup.">
+<meta name="theme-color" content="#16a34a">
 <link rel="icon" href="web/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="web/style.css">
 <script src="web/config.js"></script>
 </head>
 <body>
-<main class="wrap">
-  <header class="top">
-    <div class="brand"><img src="web/icon.svg" alt="" width="34" height="34"> Shahzaib Video Downloader</div>
-    <span id="status" class="status" title="Server status">●</span>
-  </header>
+<header class="topbar">
+  <div class="wrap bar">
+    <a class="brand" href="./"><img src="web/icon.svg" alt="" width="34" height="34"><span>Shahzaib<b>Downloader</b></span></a>
+    <nav class="nav" id="nav">
+      <a href="#tools">Tools</a>
+      <a href="#how">How to</a>
+      <a href="#install">Install</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <span id="status" class="status" title="Server status"><i></i><em>checking…</em></span>
+  </div>
+</header>
 
+<main>
   <section class="hero">
-    <h1>Download videos from <span class="grad">any website</span></h1>
-    <p class="sub">YouTube, TikTok, Instagram, Facebook, X (Twitter), Vimeo, Reddit, Pinterest and 1000+ more. Paste a link and press Download.</p>
+    <div class="wrap">
+      <nav class="crumbs" aria-label="breadcrumb"><a href="./">Home</a> › <span id="crumb">Online Video Downloader</span></nav>
+      <h1 id="h1">Online Video Downloader</h1>
+      <p class="sub" id="sub">Save videos from YouTube, TikTok, Instagram, Facebook, X and 1000+ websites — MP4 up to 4K or MP3 audio. Free, no signup.</p>
 
-    <form id="form" class="search" autocomplete="off">
-      <input id="url" type="url" inputmode="url" placeholder="Paste video link here…" aria-label="Video link" required>
-      <button type="button" id="paste" class="ghost" title="Paste from clipboard">Paste</button>
-      <button type="submit" id="go" class="primary">Download</button>
-    </form>
-    <p id="msg" class="msg" role="status" aria-live="polite"></p>
-    <p id="offline" class="notice" hidden>This online copy is not connected to a download server yet. Run the downloader free on your own PC — <a href="#install">watch the 2-minute install video</a>.</p>
+      <form id="form" class="searchbar" autocomplete="off">
+        <input id="url" type="url" inputmode="url" placeholder="Paste the video link here" aria-label="Video link" required>
+        <button type="button" id="paste" class="paste" title="Paste from clipboard">Paste</button>
+        <button type="submit" id="go" class="go">Download</button>
+      </form>
+      <p class="terms">Only download videos you own or have permission to use. Respect copyright and each website's terms.</p>
+      <p id="msg" class="msg" role="status" aria-live="polite"></p>
+      <p id="offline" class="notice" hidden>This online copy is not connected to a download server yet. Run the downloader free on your own PC — <a href="#install">watch the 2-minute install video</a>.</p>
+      <a class="howlink" href="#install"><span class="play">▶</span> <u>How to download?</u> <small>Watch the tutorial</small></a>
 
-    <div class="sites">
-      <span>YouTube</span><span>TikTok</span><span>Instagram</span><span>Facebook</span>
-      <span>X / Twitter</span><span>Vimeo</span><span>Reddit</span><span>Pinterest</span>
-      <span>Dailymotion</span><span>Twitch</span><span>SoundCloud</span><span>+1000 more</span>
+      <section id="result" class="result" hidden>
+        <div class="r-head">
+          <img id="thumb" class="thumb" alt="">
+          <div class="r-info">
+            <span id="site" class="badge"></span>
+            <h2 id="title"></h2>
+            <div id="meta" class="meta"></div>
+          </div>
+        </div>
+        <table class="formats">
+          <thead><tr><th>Type</th><th>Quality</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p id="dlmsg" class="dlmsg"></p>
+      </section>
     </div>
   </section>
 
-  <section id="result" class="card" hidden>
-    <img id="thumb" class="thumb" alt="">
-    <div class="info">
-      <div id="site" class="badge"></div>
-      <h2 id="title"></h2>
-      <div id="meta" class="meta"></div>
-      <div class="label">Choose quality</div>
-      <div id="options" class="options"></div>
-      <p id="dlmsg" class="dlmsg"></p>
+  <section id="tools" class="wrap block">
+    <h2 class="sec">Downloader tools</h2>
+    <div class="tools" id="toolList"></div>
+  </section>
+
+  <section id="how" class="wrap block">
+    <h2 class="sec">How to download a video in 3 steps</h2>
+    <ol class="steps">
+      <li><b>Copy the link</b><span>Open the video in the YouTube, TikTok, Instagram or Facebook app or website and tap <i>Share → Copy link</i>.</span></li>
+      <li><b>Paste and press Download</b><span>Paste the link in the box above. The video title, picture and all qualities appear in a few seconds.</span></li>
+      <li><b>Pick a quality</b><span>Choose MP4 (144p up to 4K) or MP3 / M4A audio. The file saves to your Downloads folder.</span></li>
+    </ol>
+
+    <div class="methods">
+      <article>
+        <h3>Method 1 — Browser extension</h3>
+        <p>Add the free Chrome / Edge extension. Open any video page, click the extension icon and choose a quality — or right-click the page and pick <i>Download video</i>.</p>
+        <a class="btn green" href="web/extension.zip" download>Install extension</a>
+      </article>
+      <article>
+        <h3>Method 2 — Quick link trick</h3>
+        <p>Put this site's address with <code>?url=</code> in front of any video link and open it — the downloader starts by itself.</p>
+        <p class="example">Example:<br><code id="trick">https://your-downloader/?url=https://youtu.be/VIDEO</code></p>
+      </article>
+      <article>
+        <h3>Method 3 — On your phone</h3>
+        <p>Run the downloader on your PC with <b>start.bat</b>, then open <code>http://&lt;PC-IP&gt;:8000</code> on any phone connected to the same Wi-Fi.</p>
+      </article>
     </div>
   </section>
 
-  <section class="steps">
-    <div><b>1</b><span>Copy the video link from the app or website</span></div>
-    <div><b>2</b><span>Paste it above and press Download</span></div>
-    <div><b>3</b><span>Pick a quality — the file saves to your device</span></div>
-  </section>
-
-  <section id="install" class="ext">
-    <h3>How to install — video guide</h3>
-    <p>Watch this 2-minute video: install on your PC, download videos, and add the browser extension. (Roman Urdu captions)</p>
+  <section id="install" class="wrap block">
+    <h2 class="sec">Install guide (video)</h2>
+    <p class="lead">2-minute video with Roman Urdu captions: install on your PC, download videos and add the browser extension.</p>
     <video class="tutorial" controls preload="metadata" poster="web/tutorial-poster.jpg" playsinline>
       <source src="web/tutorial.mp4" type="video/mp4">
-      Your browser cannot play this video. <a href="web/tutorial.mp4">Download the video</a>.
+      <a href="web/tutorial.mp4">Download the tutorial video</a>
     </video>
     <div class="dl-buttons">
-      <a class="primary btn" href="https://github.com/shahzaibarshad8688-art/YouTube-Video-Downloader-BY-Shahzaib/archive/refs/heads/main.zip">⬇ Download app (ZIP)</a>
-      <a class="ghost btn" href="web/extension.zip" download>🧩 Download extension</a>
-      <a class="ghost btn" href="https://github.com/shahzaibarshad8688-art/YouTube-Video-Downloader-BY-Shahzaib#readme" target="_blank" rel="noopener">📖 Full guide</a>
+      <a class="btn green" href="https://github.com/shahzaibarshad8688-art/YouTube-Video-Downloader-BY-Shahzaib/archive/refs/heads/main.zip">⬇ Download app (ZIP)</a>
+      <a class="btn line" href="web/extension.zip" download>🧩 Download extension</a>
+      <a class="btn line" href="https://github.com/shahzaibarshad8688-art/YouTube-Video-Downloader-BY-Shahzaib#readme" target="_blank" rel="noopener">📖 Full guide</a>
     </div>
     <ol class="quick">
-      <li>Install <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">Python</a> — tick <b>"Add python.exe to PATH"</b>.</li>
-      <li>Download the app ZIP, unzip it, and double-click <b>start.bat</b> (first time takes 2–5 minutes).</li>
+      <li>Install <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">Python</a> and tick <b>"Add python.exe to PATH"</b>.</li>
+      <li>Download the app ZIP, unzip it, double-click <b>start.bat</b> (first time takes 2–5 minutes).</li>
       <li>The downloader opens at <b>http://localhost:8000</b> — paste a link, press Download, pick a quality.</li>
       <li>Extension: unzip it → <b>chrome://extensions</b> → Developer mode ON → <b>Load unpacked</b> → choose the <b>extension</b> folder.</li>
     </ol>
   </section>
 
-  <footer>
-    <p>Only download videos you own or have permission to use. Respect copyright and each website's terms.</p>
-    <p>Made by <a href="https://shahzaibarshad8688-art.github.io/Shahzaib-Arshad-Khagga/" target="_blank" rel="noopener">Shahzaib Arshad Khagga</a></p>
-  </footer>
+  <section class="wrap block">
+    <h2 class="sec">Why use this downloader</h2>
+    <div class="features">
+      <div><b>100% free</b><span>No signup, no limits on the number of videos.</span></div>
+      <div><b>HD &amp; 4K</b><span>Every quality the website offers, from 144p to 4K.</span></div>
+      <div><b>MP3 audio</b><span>Save only the sound — songs, podcasts, lectures.</span></div>
+      <div><b>1000+ websites</b><span>YouTube, TikTok, Instagram, Facebook, X, Pinterest and more.</span></div>
+      <div><b>Phone &amp; PC</b><span>Works in any browser on Android, iPhone, Windows and Mac.</span></div>
+      <div><b>Private</b><span>Files are deleted from the server right after you download them.</span></div>
+    </div>
+  </section>
+
+  <section id="faq" class="wrap block">
+    <h2 class="sec">Frequently asked questions</h2>
+    <details><summary>Is this video downloader free?</summary><p>Yes. It is free and open source. There is no account and no download limit.</p></details>
+    <details><summary>Which websites are supported?</summary><p>YouTube (videos and Shorts), TikTok, Instagram, Facebook, X / Twitter, Pinterest, Dailymotion, SoundCloud, Reddit, Twitch, LinkedIn, TED and 1000+ other sites supported by yt-dlp.</p></details>
+    <details><summary>How do I download YouTube as MP3?</summary><p>Paste the YouTube link, press Download and choose <b>Audio MP3</b> in the list.</p></details>
+    <details><summary>Why does a video fail to download?</summary><p>The video may be private, need a login, be blocked in the server's country, or the website changed something. Try again in a minute. If you run the app on your PC, restart start.bat — it updates the download engine every time.</p></details>
+    <details><summary>Where do downloaded files go?</summary><p>To your browser's Downloads folder (on phones: the Downloads or Files app).</p></details>
+    <details><summary>Is downloading videos legal?</summary><p>Only download videos you own or have permission to use. Downloading may break a website's terms of service, and copyright still applies to downloaded content.</p></details>
+  </section>
 </main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><b>ShahzaibDownloader</b> — free online video downloader.</p>
+    <p>Made by <a href="https://shahzaibarshad8688-art.github.io/Shahzaib-Arshad-Khagga/" target="_blank" rel="noopener">Shahzaib Arshad Khagga</a> · <a href="https://github.com/shahzaibarshad8688-art/YouTube-Video-Downloader-BY-Shahzaib" target="_blank" rel="noopener">Source code</a></p>
+  </div>
+</footer>
 <script src="web/app.js"></script>
 </body>
 </html>
