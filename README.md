@@ -1,21 +1,84 @@
-# YouTube Video Downloader
+# Shahzaib Video Downloader
 
-A YouTube video downloader web app (work in progress).
+Paste a video link and download the video or audio. Works with **YouTube, TikTok, Instagram, Facebook, X (Twitter), Dailymotion, SoundCloud, Reddit, Pinterest, Twitch** and 1000+ other sites, powered by [yt-dlp](https://github.com/yt-dlp/yt-dlp).
 
-## Status
+- Choose quality: Best, 4K, 1080p, 720p, 480p, 360p… or **audio only (MP3 / M4A)**
+- Website + **Chrome / Edge extension** (one click on any video page, or right-click → *Download video*)
+- No signup, no ads
 
-Early stage: the React UI components (`HomePage`, `AdminPanel`) and a Supabase Edge Function (`video-info`) are in the repo, but `App.tsx` does not use them yet.
+> A static site (GitHub Pages) cannot download videos by itself. The browser is not allowed to fetch the video files from these sites. A small **server** does the downloading. You can run it on your own PC (free, best results) or online (Render, free plan).
 
-## Tech
+## 1. Run on your Windows PC (easiest)
 
-React, TypeScript, Vite, Tailwind CSS, Supabase.
+1. Install **Python 3.10+** from [python.org](https://www.python.org/downloads/) and tick **"Add Python to PATH"**.
+2. Download this repo (green **Code** button → **Download ZIP**) and unzip it.
+3. Double-click **`start.bat`**.
+   On the first run it installs everything it needs (yt-dlp, ffmpeg, Deno), then opens **http://localhost:8000**.
+4. Paste a link → **Download** → pick a quality.
 
-## Run locally
+Keep the black window open while you use it. Other phones/PCs on the same Wi-Fi can open `http://<your-PC-IP>:8000`.
 
-```bash
-npm install
-npm run dev
+## 2. Put it online for everyone (Render, free)
+
+1. Make a free account at [render.com](https://render.com) and connect your GitHub.
+2. **New → Blueprint** → choose this repo. Render reads `render.yaml` and builds the `Dockerfile`.
+3. After a few minutes you get a link like `https://shahzaib-video-downloader.onrender.com`. That is your downloader website.
+
+Free plan notes: the server sleeps when unused, so the first visit takes ~1 minute. Some sites (YouTube especially) sometimes block cloud servers. Running on your own PC avoids that.
+
+To use the GitHub Pages copy of the site with your online server, put the server address in `web/config.js`:
+
+```js
+window.DOWNLOADER_API = "https://shahzaib-video-downloader.onrender.com";
 ```
+
+## Browser extension
+
+1. Download this repo (Code → Download ZIP) and unzip.
+2. Open `chrome://extensions` (or `edge://extensions`) → turn on **Developer mode** → **Load unpacked** → choose the **`extension`** folder.
+3. Click the extension icon → ⚙ Settings → set the server address
+   (`http://localhost:8000` if you use `start.bat`, or your Render link).
+4. Open any video page and click the icon → pick a quality. Or right-click a page/link → **Download video (best quality)**.
+
+The Chrome Web Store does not accept YouTube downloader extensions. Share the `extension` folder (zip) and people install it with **Load unpacked**.
+
+## Settings (environment variables)
+
+| Name | Default | What it does |
+|---|---|---|
+| `MAX_FILESIZE_MB` | `1024` | Biggest file the server will download |
+| `MAX_CONCURRENT_DOWNLOADS` | `3` | Downloads at the same time |
+| `COOKIES_FILE` | empty | Path to a `cookies.txt` (Netscape format) for videos that need a login (private Instagram/Facebook, age-restricted YouTube, Vimeo) |
+| `FORCE_IPV4` | `1` | Use IPv4 (fixes very slow YouTube on some networks) |
+| `ALLOWED_ORIGINS` | `*` | Websites allowed to call the API |
+
+## What works and what doesn't
+
+| Site | Status |
+|---|---|
+| YouTube (videos, Shorts) | ✅ all qualities + MP3 |
+| TikTok | ✅ |
+| Facebook (public videos/reels) | ✅ |
+| Instagram (public reels/posts) | ✅ but Instagram often limits requests, so sometimes needs `COOKIES_FILE` |
+| Dailymotion, SoundCloud | ✅ |
+| Vimeo | ⚠️ Vimeo now needs a login, so set `COOKIES_FILE` |
+| Private / login-only videos | ⚠️ only with `COOKIES_FILE` |
+
+No downloader works 100% of the time: sites change often. The online server updates yt-dlp on every restart. On your PC, `start.bat` updates it each time you start it.
+
+## Project structure
+
+```
+index.html, web/        Website (works on GitHub Pages and from the server)
+server/app.py           API: /api/info, /api/download, /api/health  (FastAPI + yt-dlp)
+extension/              Chrome / Edge extension (Manifest V3)
+start.bat               One-click start on Windows
+Dockerfile, render.yaml Online hosting
+```
+
+## Legal
+
+Only download videos you own or have permission to use. Downloading may break a website's terms of service, and copyright still applies to downloaded content.
 
 ## Author
 

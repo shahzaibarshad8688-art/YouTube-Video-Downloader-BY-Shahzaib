@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: shahzaib-video-downloader
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: MAX_FILESIZE_MB
+        value: "500"
+      - key: MAX_CONCURRENT_DOWNLOADS
+        value: "2"

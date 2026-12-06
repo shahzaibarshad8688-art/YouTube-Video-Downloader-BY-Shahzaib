@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="icons/icon48.png" alt="" width="22" height="22">
+    <b>Video Downloader</b>
+    <a id="settings" href="#" title="Settings">⚙</a>
+  </header>
+
+  <form id="form">
+    <input id="url" type="url" placeholder="Video link" required>
+    <button id="go" type="submit">Find</button>
+  </form>
+
+  <p id="msg" class="msg"></p>
+
+  <section id="result" hidden>
+    <div class="row">
+      <img id="thumb" alt="">
+      <div>
+        <div id="site" class="badge"></div>
+        <div id="title" class="title"></div>
+        <div id="meta" class="meta"></div>
+      </div>
+    </div>
+    <div id="options" class="options"></div>
+    <p id="dlmsg" class="dlmsg"></p>
+  </section>
+
+  <footer>Only download videos you have permission to use.</footer>
+  <script src="common.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

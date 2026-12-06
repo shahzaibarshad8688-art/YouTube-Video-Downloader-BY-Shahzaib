@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Shahzaib Video Downloader",
+  "version": "1.0.0",
+  "description": "Download videos from YouTube, TikTok, Instagram, Facebook, X and 1000+ sites with one click.",
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "action": {
+    "default_title": "Download this video",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/icon16.png", "48": "icons/icon48.png" }
+  },
+  "background": { "service_worker": "background.js" },
+  "options_page": "options.html",
+  "permissions": ["activeTab", "downloads", "storage", "contextMenus", "notifications"]
+}

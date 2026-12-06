@@ -1,16 +1,68 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title data-default>Vite + React + TS</title>
-    <meta property="og:image" content="https://bolt.new/static/og_default.png" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://bolt.new/static/og_default.png" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shahzaib Video Downloader — YouTube, TikTok, Instagram, Facebook</title>
+<meta name="description" content="Paste a video link from YouTube, TikTok, Instagram, Facebook, X and 1000+ sites and download the video or audio. Free, no signup.">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="web/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="web/style.css">
+<script src="web/config.js"></script>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <div class="brand"><img src="web/icon.svg" alt="" width="34" height="34"> Shahzaib Video Downloader</div>
+    <span id="status" class="status" title="Server status">●</span>
+  </header>
+
+  <section class="hero">
+    <h1>Download videos from <span class="grad">any website</span></h1>
+    <p class="sub">YouTube, TikTok, Instagram, Facebook, X (Twitter), Vimeo, Reddit, Pinterest and 1000+ more. Paste a link and press Download.</p>
+
+    <form id="form" class="search" autocomplete="off">
+      <input id="url" type="url" inputmode="url" placeholder="Paste video link here…" aria-label="Video link" required>
+      <button type="button" id="paste" class="ghost" title="Paste from clipboard">Paste</button>
+      <button type="submit" id="go" class="primary">Download</button>
+    </form>
+    <p id="msg" class="msg" role="status" aria-live="polite"></p>
+
+    <div class="sites">
+      <span>YouTube</span><span>TikTok</span><span>Instagram</span><span>Facebook</span>
+      <span>X / Twitter</span><span>Vimeo</span><span>Reddit</span><span>Pinterest</span>
+      <span>Dailymotion</span><span>Twitch</span><span>SoundCloud</span><span>+1000 more</span>
+    </div>
+  </section>
+
+  <section id="result" class="card" hidden>
+    <img id="thumb" class="thumb" alt="">
+    <div class="info">
+      <div id="site" class="badge"></div>
+      <h2 id="title"></h2>
+      <div id="meta" class="meta"></div>
+      <div class="label">Choose quality</div>
+      <div id="options" class="options"></div>
+      <p id="dlmsg" class="dlmsg"></p>
+    </div>
+  </section>
+
+  <section class="steps">
+    <div><b>1</b><span>Copy the video link from the app or website</span></div>
+    <div><b>2</b><span>Paste it above and press Download</span></div>
+    <div><b>3</b><span>Pick a quality — the file saves to your device</span></div>
+  </section>
+
+  <section class="ext">
+    <h3>Browser extension</h3>
+    <p>Add the Chrome / Edge extension to download the video on any page with one click. See <a href="https://github.com/shahzaibarshad8688-art/YouTube-Video-Downloader-BY-Shahzaib#browser-extension" target="_blank" rel="noopener">how to install it</a>.</p>
+  </section>
+
+  <footer>
+    <p>Only download videos you own or have permission to use. Respect copyright and each website's terms.</p>
+    <p>Made by <a href="https://shahzaibarshad8688-art.github.io/Shahzaib-Arshad-Khagga/" target="_blank" rel="noopener">Shahzaib Arshad Khagga</a></p>
+  </footer>
+</main>
+<script src="web/app.js"></script>
+</body>
 </html>
