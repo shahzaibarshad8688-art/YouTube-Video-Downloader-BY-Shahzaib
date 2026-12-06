@@ -78,6 +78,7 @@ def _base_opts() -> dict:
     opts = {
         "quiet": True,
         "no_warnings": True,
+        "noprogress": True,
         "noplaylist": True,
         "playlist_items": "1",
         "socket_timeout": 30,
@@ -92,6 +93,20 @@ def _base_opts() -> dict:
     if COOKIES_FILE and Path(COOKIES_FILE).is_file():
         opts["cookiefile"] = COOKIES_FILE
     return opts
+
+
+_TRANSIENT = ("timed out", "connection", "ssl", "curl:", "reset by peer", "temporarily", "502", "503", "504")
+
+
+def _with_retry(fn, attempts: int = 3):
+    """Run fn(); try again when the failure looks like a short network problem."""
+    for i in range(attempts):
+        try:
+            return fn()
+        except yt_dlp.utils.DownloadError as e:
+            low = str(e).lower()
+            if i == attempts - 1 or not any(t in low for t in _TRANSIENT):
+                raise
 
 
 def _friendly_error(err: Exception) -> str:
@@ -207,7 +222,7 @@ async def info(url: str = Query(..., max_length=2048)):
             return ydl.extract_info(url, download=False)
 
     try:
-        data = _unwrap(await run_in_threadpool(work))
+        data = _unwrap(await run_in_threadpool(_with_retry, work))
     except yt_dlp.utils.DownloadError as e:
         raise HTTPException(422, _friendly_error(e))
     except HTTPException:
@@ -259,7 +274,7 @@ async def download(url: str = Query(..., max_length=2048), q: str = Query("best"
         return data, best
 
     try:
-        data, path = await run_in_threadpool(work)
+        data, path = await run_in_threadpool(_with_retry, work)
     except yt_dlp.utils.DownloadError as e:
         cleanup()
         raise HTTPException(422, _friendly_error(e))

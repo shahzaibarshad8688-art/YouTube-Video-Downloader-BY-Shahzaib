@@ -32,10 +32,14 @@ if not exist ".venv\Scripts\python.exe" (
 ".venv\Scripts\python.exe" -m pip install -q --upgrade pip
 ".venv\Scripts\python.exe" -m pip install -q --upgrade -r server\requirements.txt
 
+if "%PORT%"=="" set PORT=8000
+if "%HOST%"=="" set HOST=0.0.0.0
+
 echo.
-echo  Video Downloader is running:  http://localhost:8000
+echo  Video Downloader is running:  http://localhost:%PORT%
 echo  Keep this window open. Press Ctrl+C to stop.
+echo  (If Windows asks about the firewall, allow it so phones on your Wi-Fi can use it too.)
 echo.
-start "" http://localhost:8000
-".venv\Scripts\python.exe" -m uvicorn server.app:app --host 0.0.0.0 --port 8000
-pause
+if not "%NO_BROWSER%"=="1" start "" http://localhost:%PORT%
+".venv\Scripts\python.exe" -m uvicorn server.app:app --host %HOST% --port %PORT%
+if not "%NO_BROWSER%"=="1" pause

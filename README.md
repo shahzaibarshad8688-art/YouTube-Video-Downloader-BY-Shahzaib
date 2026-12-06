@@ -6,6 +6,8 @@ Paste a video link and download the video or audio. Works with **YouTube, TikTok
 - Website + **Chrome / Edge extension** (one click on any video page, or right-click → *Download video*)
 - No signup, no ads
 
+🎬 **Install video guide (2 min, Roman Urdu captions):** [watch on the website](https://shahzaibarshad8688-art.github.io/YouTube-Video-Downloader-BY-Shahzaib/#install) · [download MP4](web/tutorial.mp4)
+
 > A static site (GitHub Pages) cannot download videos by itself. The browser is not allowed to fetch the video files from these sites. A small **server** does the downloading. You can run it on your own PC (free, best results) or online (Render, free plan).
 
 ## 1. Run on your Windows PC (easiest)
@@ -34,7 +36,7 @@ window.DOWNLOADER_API = "https://shahzaib-video-downloader.onrender.com";
 
 ## Browser extension
 
-1. Download this repo (Code → Download ZIP) and unzip.
+1. Download [`web/extension.zip`](web/extension.zip) and unzip it (or use the `extension` folder from the repo ZIP).
 2. Open `chrome://extensions` (or `edge://extensions`) → turn on **Developer mode** → **Load unpacked** → choose the **`extension`** folder.
 3. Click the extension icon → ⚙ Settings → set the server address
    (`http://localhost:8000` if you use `start.bat`, or your Render link).

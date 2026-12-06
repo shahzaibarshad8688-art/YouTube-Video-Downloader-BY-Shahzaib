@@ -27,6 +27,7 @@
       <button type="submit" id="go" class="primary">Download</button>
     </form>
     <p id="msg" class="msg" role="status" aria-live="polite"></p>
+    <p id="offline" class="notice" hidden>This online copy is not connected to a download server yet. Run the downloader free on your own PC — <a href="#install">watch the 2-minute install video</a>.</p>
 
     <div class="sites">
       <span>YouTube</span><span>TikTok</span><span>Instagram</span><span>Facebook</span>
@@ -53,9 +54,24 @@
     <div><b>3</b><span>Pick a quality — the file saves to your device</span></div>
   </section>
 
-  <section class="ext">
-    <h3>Browser extension</h3>
-    <p>Add the Chrome / Edge extension to download the video on any page with one click. See <a href="https://github.com/shahzaibarshad8688-art/YouTube-Video-Downloader-BY-Shahzaib#browser-extension" target="_blank" rel="noopener">how to install it</a>.</p>
+  <section id="install" class="ext">
+    <h3>How to install — video guide</h3>
+    <p>Watch this 2-minute video: install on your PC, download videos, and add the browser extension. (Roman Urdu captions)</p>
+    <video class="tutorial" controls preload="metadata" poster="web/tutorial-poster.jpg" playsinline>
+      <source src="web/tutorial.mp4" type="video/mp4">
+      Your browser cannot play this video. <a href="web/tutorial.mp4">Download the video</a>.
+    </video>
+    <div class="dl-buttons">
+      <a class="primary btn" href="https://github.com/shahzaibarshad8688-art/YouTube-Video-Downloader-BY-Shahzaib/archive/refs/heads/main.zip">⬇ Download app (ZIP)</a>
+      <a class="ghost btn" href="web/extension.zip" download>🧩 Download extension</a>
+      <a class="ghost btn" href="https://github.com/shahzaibarshad8688-art/YouTube-Video-Downloader-BY-Shahzaib#readme" target="_blank" rel="noopener">📖 Full guide</a>
+    </div>
+    <ol class="quick">
+      <li>Install <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">Python</a> — tick <b>"Add python.exe to PATH"</b>.</li>
+      <li>Download the app ZIP, unzip it, and double-click <b>start.bat</b> (first time takes 2–5 minutes).</li>
+      <li>The downloader opens at <b>http://localhost:8000</b> — paste a link, press Download, pick a quality.</li>
+      <li>Extension: unzip it → <b>chrome://extensions</b> → Developer mode ON → <b>Load unpacked</b> → choose the <b>extension</b> folder.</li>
+    </ol>
   </section>
 
   <footer>

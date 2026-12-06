@@ -31,6 +31,7 @@
   if (onPagesWithoutServer) {
     dot.className = "status off";
     dot.title = "Server not connected";
+    $("offline").hidden = false;
   } else {
     api("/api/health").then(() => { dot.className = "status on"; dot.title = "Server online"; })
       .catch(() => { dot.className = "status off"; dot.title = "Server offline"; });
@@ -50,7 +51,8 @@
     const url = input.value.trim();
     if (!url) return;
     if (onPagesWithoutServer) {
-      say("The download server is not connected to this page yet. Please use the app link shared by the owner.", "err");
+      say("This page has no download server yet. Install the app on your PC (video below) — it is free.", "err");
+      document.getElementById("install").scrollIntoView({ behavior: "smooth" });
       return;
     }
     $("result").hidden = true;

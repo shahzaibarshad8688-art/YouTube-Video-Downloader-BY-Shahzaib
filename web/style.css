@@ -56,6 +56,14 @@ button { font: inherit; cursor: pointer; border-radius: 12px; border: 0; }
 .steps b { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; font-size: 0.85rem; }
 .ext { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-top: 12px; }
 .ext h3 { margin: 0 0 4px; } .ext p { margin: 0; color: var(--muted); }
+.tutorial { width: 100%; aspect-ratio: 16/9; border-radius: 12px; background: #000; margin-top: 12px; display: block; }
+.dl-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.btn { display: inline-block; text-decoration: none; padding: 10px 16px; border-radius: 12px; font-weight: 600; }
+.btn.primary { color: #fff; }
+.quick { color: var(--muted); margin: 14px 0 0; padding-left: 20px; font-size: 0.92rem; }
+.quick li { margin: 4px 0; } .quick b { color: var(--text); }
+.notice { background: rgba(250,204,21,0.08); border: 1px solid rgba(250,204,21,0.35); color: #fde68a; border-radius: 12px; padding: 10px 14px; margin-top: 12px; font-size: 0.92rem; }
+.notice[hidden] { display: none; }
 footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 32px; }
 
 @media (max-width: 640px) {
