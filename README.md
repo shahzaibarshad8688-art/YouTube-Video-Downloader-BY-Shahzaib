@@ -20,7 +20,18 @@ Paste a video link and download the video or audio. Works with **YouTube, TikTok
 
 Keep the black window open while you use it. Other phones/PCs on the same Wi-Fi can open `http://<your-PC-IP>:8000`.
 
-## 2. Put it online for everyone (Render, free)
+## 2. Make the GitHub website work for everyone (free, from your PC)
+
+Double-click **`go-online.bat`** and keep its window open.
+It starts the server, opens a free Cloudflare tunnel (no account needed) and saves the tunnel address in `web/server.json`.
+The GitHub Pages website reads that file, so anyone can open
+https://shahzaibarshad8688-art.github.io/YouTube-Video-Downloader-BY-Shahzaib/ , paste a link and download. Nothing to install for them.
+
+- The website works only while this PC is on and the window is open.
+- The address changes each time you start it. The script updates GitHub by itself, and the site is ready about 1 minute later.
+- Very long or 4K videos can time out through the tunnel (about 100 seconds). Short videos and normal quality work best.
+
+## 3. Or put it online on Render (needs a card for verification)
 
 1. Make a free account at [render.com](https://render.com) and connect your GitHub.
 2. **New → Blueprint** → choose this repo. Render reads `render.yaml` and builds the `Dockerfile`.

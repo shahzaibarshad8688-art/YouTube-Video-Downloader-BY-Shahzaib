@@ -1,5 +1,5 @@
 (function () {
-  const API = String(window.DOWNLOADER_API || "").replace(/\/+$/, "");
+  let API = String(window.DOWNLOADER_API || "").replace(/\/+$/, "");
   const $ = (id) => document.getElementById(id);
   const form = $("form"), input = $("url"), go = $("go");
   let current = null;
@@ -48,10 +48,6 @@
   const fromHash = location.hash.slice(1);
   if (TOOLS.some((t) => t.id && t.id === fromHash)) setTool(fromHash, false);
 
-  // ---- Method 2 example uses this site's real address
-  const base = location.origin + location.pathname;
-  $("trick").textContent = base + "?url=https://youtu.be/VIDEO";
-
   // ---- helpers
   function say(text, type) { const m = $("msg"); m.textContent = text || ""; m.className = "msg" + (type ? " " + type : ""); }
   function fmtDuration(s) {
@@ -70,10 +66,24 @@
 
   // ---- server status
   const dot = $("status");
-  const onPagesWithoutServer = !API && /github\.io$/.test(location.hostname);
-  function setStatus(on, text) { dot.className = "status " + (on ? "on" : "off"); dot.querySelector("em").textContent = text; }
-  if (onPagesWithoutServer) { setStatus(false, "Server not connected"); $("offline").hidden = false; }
-  else api("/api/health").then(() => setStatus(true, "Online")).catch(() => setStatus(false, "Server offline"));
+  // On GitHub Pages the server address is read from web/server.json (written by go-online.bat)
+  const onPages = /github\.io$/.test(location.hostname);
+  let onPagesWithoutServer = false;
+  function checkServer(tries) {
+    api("/api/health").then(() => { setStatus(true, "Online"); $("offline").hidden = true; })
+      .catch(() => {
+        setStatus(false, tries > 0 ? "Connecting…" : "Server offline");
+        if (tries > 0) setTimeout(() => checkServer(tries - 1), 5000); else $("offline").hidden = false;
+      });
+  }
+  const ready = (!API && onPages
+    ? fetch("web/server.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json())
+        .then((j) => { API = String((j && j.api) || "").replace(/\/+$/, ""); }).catch(() => {})
+    : Promise.resolve()
+  ).then(() => {
+    if (onPages && !API) { onPagesWithoutServer = true; setStatus(false, "Server offline"); $("offline").hidden = false; }
+    else checkServer(6);
+  });
 
   $("paste").addEventListener("click", async () => {
     try { input.value = (await navigator.clipboard.readText()).trim(); input.focus(); }
@@ -82,15 +92,15 @@
 
   // ---- ?url= quick link
   const pre = new URLSearchParams(location.search).get("url");
-  if (pre) { input.value = pre; setTimeout(() => form.requestSubmit(), 50); }
+  if (pre) { input.value = pre; ready.then(() => form.requestSubmit()); }
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
+    await ready;
     const url = input.value.trim();
     if (!url) return;
     if (onPagesWithoutServer) {
-      say("This page has no download server yet. Install the app on your PC (video below) — it is free.", "err");
-      $("install").scrollIntoView({ behavior: "smooth" });
+      say("The download server is offline right now. Please try again a bit later.", "err");
       return;
     }
     $("result").hidden = true;

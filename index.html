@@ -17,7 +17,6 @@
     <nav class="nav" id="nav">
       <a href="#tools">Tools</a>
       <a href="#how">How to</a>
-      <a href="#install">Install</a>
       <a href="#faq">FAQ</a>
     </nav>
     <span id="status" class="status" title="Server status"><i></i><em>checking…</em></span>
@@ -38,8 +37,8 @@
       </form>
       <p class="terms">Only download videos you own or have permission to use. Respect copyright and each website's terms.</p>
       <p id="msg" class="msg" role="status" aria-live="polite"></p>
-      <p id="offline" class="notice" hidden>This online copy is not connected to a download server yet. Run the downloader free on your own PC — <a href="#install">watch the 2-minute install video</a>.</p>
-      <a class="howlink" href="#install"><span class="play">▶</span> <u>How to download?</u> <small>Watch the tutorial</small></a>
+      <p id="offline" class="notice" hidden>The download server is offline right now. Please try again a bit later.</p>
+      <a class="howlink" href="#how"><span class="play">?</span> <u>How to download?</u> <small>3 easy steps</small></a>
 
       <section id="result" class="result" hidden>
         <div class="r-head">
@@ -72,42 +71,6 @@
       <li><b>Pick a quality</b><span>Choose MP4 (144p up to 4K) or MP3 / M4A audio. The file saves to your Downloads folder.</span></li>
     </ol>
 
-    <div class="methods">
-      <article>
-        <h3>Method 1 — Browser extension</h3>
-        <p>Add the free Chrome / Edge extension. Open any video page, click the extension icon and choose a quality — or right-click the page and pick <i>Download video</i>.</p>
-        <a class="btn green" href="web/extension.zip" download>Install extension</a>
-      </article>
-      <article>
-        <h3>Method 2 — Quick link trick</h3>
-        <p>Put this site's address with <code>?url=</code> in front of any video link and open it — the downloader starts by itself.</p>
-        <p class="example">Example:<br><code id="trick">https://your-downloader/?url=https://youtu.be/VIDEO</code></p>
-      </article>
-      <article>
-        <h3>Method 3 — On your phone</h3>
-        <p>Run the downloader on your PC with <b>start.bat</b>, then open <code>http://&lt;PC-IP&gt;:8000</code> on any phone connected to the same Wi-Fi.</p>
-      </article>
-    </div>
-  </section>
-
-  <section id="install" class="wrap block">
-    <h2 class="sec">Install guide (video)</h2>
-    <p class="lead">2-minute video with Roman Urdu captions: install on your PC, download videos and add the browser extension.</p>
-    <video class="tutorial" controls preload="metadata" poster="web/tutorial-poster.jpg" playsinline>
-      <source src="web/tutorial.mp4" type="video/mp4">
-      <a href="web/tutorial.mp4">Download the tutorial video</a>
-    </video>
-    <div class="dl-buttons">
-      <a class="btn green" href="https://github.com/shahzaibarshad8688-art/YouTube-Video-Downloader-BY-Shahzaib/archive/refs/heads/main.zip">⬇ Download app (ZIP)</a>
-      <a class="btn line" href="web/extension.zip" download>🧩 Download extension</a>
-      <a class="btn line" href="https://github.com/shahzaibarshad8688-art/YouTube-Video-Downloader-BY-Shahzaib#readme" target="_blank" rel="noopener">📖 Full guide</a>
-    </div>
-    <ol class="quick">
-      <li>Install <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">Python</a> and tick <b>"Add python.exe to PATH"</b>.</li>
-      <li>Download the app ZIP, unzip it, double-click <b>start.bat</b> (first time takes 2–5 minutes).</li>
-      <li>The downloader opens at <b>http://localhost:8000</b> — paste a link, press Download, pick a quality.</li>
-      <li>Extension: unzip it → <b>chrome://extensions</b> → Developer mode ON → <b>Load unpacked</b> → choose the <b>extension</b> folder.</li>
-    </ol>
   </section>
 
   <section class="wrap block">
@@ -127,7 +90,7 @@
     <details><summary>Is this video downloader free?</summary><p>Yes. It is free and open source. There is no account and no download limit.</p></details>
     <details><summary>Which websites are supported?</summary><p>YouTube (videos and Shorts), TikTok, Instagram, Facebook, X / Twitter, Pinterest, Dailymotion, SoundCloud, Reddit, Twitch, LinkedIn, TED and 1000+ other sites supported by yt-dlp.</p></details>
     <details><summary>How do I download YouTube as MP3?</summary><p>Paste the YouTube link, press Download and choose <b>Audio MP3</b> in the list.</p></details>
-    <details><summary>Why does a video fail to download?</summary><p>The video may be private, need a login, be blocked in the server's country, or the website changed something. Try again in a minute. If you run the app on your PC, restart start.bat — it updates the download engine every time.</p></details>
+    <details><summary>Why does a video fail to download?</summary><p>The video may be private, need a login, be blocked in the server's country, or the website changed something. Try again in a minute. Some sites (often YouTube) sometimes block online servers for a while.</p></details>
     <details><summary>Where do downloaded files go?</summary><p>To your browser's Downloads folder (on phones: the Downloads or Files app).</p></details>
     <details><summary>Is downloading videos legal?</summary><p>Only download videos you own or have permission to use. Downloading may break a website's terms of service, and copyright still applies to downloaded content.</p></details>
   </section>
