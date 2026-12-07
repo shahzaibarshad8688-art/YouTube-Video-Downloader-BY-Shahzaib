@@ -9,12 +9,14 @@ Run:  python -m uvicorn server.app:app --host 0.0.0.0 --port 8000
 from __future__ import annotations
 
 import ipaddress
+import html
 import os
 import re
 import shutil
 import socket
 import tempfile
 import threading
+import time
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -22,7 +24,7 @@ import yt_dlp
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.background import BackgroundTask
 
@@ -95,7 +97,8 @@ def _base_opts() -> dict:
     return opts
 
 
-_TRANSIENT = ("timed out", "connection", "ssl", "curl:", "reset by peer", "temporarily", "502", "503", "504")
+_TRANSIENT = ("timed out", "connection", "ssl", "curl:", "reset by peer", "temporarily", "502", "503", "504",
+              "not a bot", "incomplete data")
 
 
 def _with_retry(fn, attempts: int = 3):
@@ -107,6 +110,7 @@ def _with_retry(fn, attempts: int = 3):
             low = str(e).lower()
             if i == attempts - 1 or not any(t in low for t in _TRANSIENT):
                 raise
+            time.sleep(2 * (i + 1))
 
 
 def _friendly_error(err: Exception) -> str:
@@ -297,7 +301,21 @@ async def download(url: str = Query(..., max_length=2048), q: str = Query("best"
 
 
 @app.exception_handler(HTTPException)
-async def http_error(_request, exc: HTTPException):
+async def http_error(request, exc: HTTPException):
+    # A download link opened in the browser shows a readable page instead of JSON.
+    if request.url.path == "/api/download" and "text/html" in request.headers.get("accept", ""):
+        msg = html.escape(str(exc.detail))
+        page = (
+            '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            "<title>Download failed</title></head>"
+            '<body style="font:16px/1.5 system-ui,sans-serif;background:#f7f8f7;color:#1f2937;display:grid;place-items:center;min-height:90vh;margin:0">'
+            '<div style="max-width:520px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:24px;text-align:center">'
+            '<h2 style="margin:0 0 8px;color:#dc2626">Download failed</h2>'
+            f"<p>{msg}</p><p>Please go back and try again, or pick another quality.</p>"
+            '<a href="javascript:history.back()" style="display:inline-block;background:#22c55e;color:#fff;font-weight:700;'
+            'text-decoration:none;padding:10px 20px;border-radius:6px">&larr; Go back</a></div></body></html>'
+        )
+        return HTMLResponse(page, status_code=exc.status_code)
     return JSONResponse({"error": exc.detail}, status_code=exc.status_code)
 
 
