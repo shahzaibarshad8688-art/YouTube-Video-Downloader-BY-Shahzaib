@@ -69,6 +69,7 @@
   // On GitHub Pages the server address is read from web/server.json (written by go-online.bat)
   const onPages = /github\.io$/.test(location.hostname);
   let onPagesWithoutServer = false;
+  function setStatus(on, text) { dot.className = "status " + (on ? "on" : "off"); dot.querySelector("em").textContent = text; }
   function checkServer(tries) {
     api("/api/health").then(() => { setStatus(true, "Online"); $("offline").hidden = true; })
       .catch(() => {
