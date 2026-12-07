@@ -182,7 +182,7 @@
     }
     if (/login|private|age/.test(lastErr)) throw new Error("This video is private or needs a login, so it can't be downloaded.");
     if (/empty|unsupported|link/.test(lastErr)) throw new Error("No video found at this link. Check that the post has a video and is public.");
-    throw new Error("The free download servers are busy right now. Please try again in a minute.");
+    throw new Error("The free download server could not be reached. If you use an ad-blocker, pause it for this site, then try again in a minute.");
   }
 
   function show(info) {
