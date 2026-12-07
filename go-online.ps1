@@ -34,11 +34,17 @@ if (-not $cf) {
     if (-not $cf) { Write-Host " cloudflared install failed." -ForegroundColor Red; Read-Host "Press Enter to close"; exit 1 }
 }
 
-# 2. latest code
+# 2. wait for internet (important when this runs at Windows start-up)
+Write-Step "Waiting for the internet..."
+for ($i = 0; $i -lt 120; $i++) {
+    try { Invoke-WebRequest -UseBasicParsing -Method Head -TimeoutSec 5 "https://github.com" | Out-Null; break } catch { Start-Sleep 5 }
+}
+
+# 3. latest code
 Write-Step "Getting the latest version from GitHub..."
 git pull -q --rebase 2>$null | Out-Null
 
-# 3. server
+# 4. server
 if (-not (Test-Server)) {
     Write-Step "Starting the downloader server (first time takes a few minutes)..."
     $env:NO_BROWSER = "1"
@@ -49,23 +55,33 @@ if (-not (Test-Server)) {
 }
 Write-Step "Server is running on http://localhost:$Port"
 
-# 4. tunnel
-Write-Step "Opening the Cloudflare tunnel..."
-if (Test-Path $Log) { Remove-Item $Log -Force }
-$tunnel = Start-Process -FilePath $cf -ArgumentList "tunnel", "--no-autoupdate", "--url", "http://localhost:$Port", "--logfile", "`"$Log`"" -WindowStyle Hidden -PassThru
-$url = $null
-for ($i = 0; $i -lt 60 -and -not $url; $i++) {
-    Start-Sleep 2
-    if (Test-Path $Log) {
-        $m = Select-String -LiteralPath $Log -Pattern "https://[a-z0-9-]+\.trycloudflare\.com" | Select-Object -First 1
-        if ($m) { $url = $m.Matches[0].Value }
+# 5. tunnel (keeps trying until it opens)
+function Open-Tunnel {
+    while ($true) {
+        if (Test-Path $Log) { Remove-Item $Log -Force -ErrorAction SilentlyContinue }
+        $p = Start-Process -FilePath $cf -ArgumentList "tunnel", "--no-autoupdate", "--url", "http://localhost:$Port", "--logfile", "`"$Log`"" -WindowStyle Hidden -PassThru
+        for ($i = 0; $i -lt 60; $i++) {
+            Start-Sleep 2
+            if (Test-Path $Log) {
+                $m = Select-String -LiteralPath $Log -Pattern "https://[a-z0-9-]+\.trycloudflare\.com" | Select-Object -First 1
+                if ($m) { return @{ Proc = $p; Url = $m.Matches[0].Value } }
+            }
+        }
+        Stop-Process -Id $p.Id -ErrorAction SilentlyContinue
+        Write-Host " Tunnel did not open, trying again in 30 seconds..." -ForegroundColor Yellow
+        Start-Sleep 30
     }
 }
-if (-not $url) { Write-Host " Tunnel did not open. Check the internet and try again." -ForegroundColor Red; Stop-Process -Id $tunnel.Id -ErrorAction SilentlyContinue; Read-Host "Press Enter to close"; exit 1 }
+Write-Step "Opening the Cloudflare tunnel..."
+$t = Open-Tunnel
+$tunnel = $t.Proc
+$url = $t.Url
 
-# 5. publish address
+# 6. publish address
 Write-Step "Saving the address on GitHub: $url"
-if (Save-Address $url) {
+$saved = $false
+for ($i = 0; $i -lt 10 -and -not $saved; $i++) { $saved = Save-Address $url; if (-not $saved) { Start-Sleep 30 } }
+if ($saved) {
     Write-Host ""
     Write-Host " ================================================================" -ForegroundColor Cyan
     Write-Host "  The website is ONLINE (ready in about 1 minute):" -ForegroundColor Cyan
@@ -74,20 +90,15 @@ if (Save-Address $url) {
     Write-Host " ================================================================" -ForegroundColor Cyan
 }
 
-# 6. stay running; restart tunnel if it dies
+# 7. stay running; restart tunnel if it dies
 try {
     while ($true) {
         Start-Sleep 30
         if ($tunnel.HasExited) {
             Write-Step "Tunnel stopped, opening a new one..."
-            if (Test-Path $Log) { Remove-Item $Log -Force }
-            $tunnel = Start-Process -FilePath $cf -ArgumentList "tunnel", "--no-autoupdate", "--url", "http://localhost:$Port", "--logfile", "`"$Log`"" -WindowStyle Hidden -PassThru
-            $url = $null
-            for ($i = 0; $i -lt 60 -and -not $url; $i++) {
-                Start-Sleep 2
-                $m = if (Test-Path $Log) { Select-String -LiteralPath $Log -Pattern "https://[a-z0-9-]+\.trycloudflare\.com" | Select-Object -First 1 }
-                if ($m) { $url = $m.Matches[0].Value }
-            }
+            $t = Open-Tunnel
+            $tunnel = $t.Proc
+            $url = $t.Url
             if ($url) { Save-Address $url | Out-Null; Write-Host " New address: $url" }
         }
     }
