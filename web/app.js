@@ -237,9 +237,30 @@
     btn.classList.add("done"); btn.textContent = "Preparing…"; btn.disabled = true;
     const done = () => setTimeout(() => { btn.textContent = "Download"; btn.disabled = false; }, 6000);
     if (!current.free) {
-      clickLink(API + "/api/download?url=" + encodeURIComponent(current.url) + "&q=" + encodeURIComponent(opt.id));
-      $("dlmsg").textContent = "Preparing your file… the download starts by itself in a few seconds (long or HD videos take longer). Keep this page open.";
-      done();
+      // The server prepares the file in the background; we check progress, then download it.
+      const msg = $("dlmsg");
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      try {
+        let job = await api("/api/prepare?url=" + encodeURIComponent(current.url) + "&q=" + encodeURIComponent(opt.id));
+        let fails = 0;
+        while (job.state !== "done") {
+          if (job.state === "error") throw new Error(job.error || "Download failed.");
+          const pct = typeof job.progress === "number" ? " " + job.progress + "%" : "";
+          msg.textContent = job.state === "queued" ? "Waiting in line… other downloads are running."
+            : job.state === "processing" ? "Almost ready… joining video and audio."
+            : "Preparing your file…" + pct + " (long or HD videos take a few minutes). Keep this page open.";
+          btn.textContent = job.state === "downloading" && pct ? pct.trim() : "Preparing…";
+          await sleep(2000);
+          try { job = await api("/api/job/" + job.id); fails = 0; }
+          catch (e) { if (++fails > 5) throw e; }
+        }
+        clickLink(API + job.file);
+        msg.textContent = "Download started: " + job.filename + (job.size ? " (" + (job.size / 1048576).toFixed(1) + " MB)" : "");
+      } catch (err) {
+        msg.textContent = "";
+        say(err.message || "Download failed.", "err");
+      }
+      btn.textContent = "Download"; btn.disabled = false;
       return;
     }
     $("dlmsg").textContent = "Getting the file from the free server…";

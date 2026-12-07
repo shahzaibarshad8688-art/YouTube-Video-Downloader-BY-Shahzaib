@@ -300,10 +300,119 @@ async def download(url: str = Query(..., max_length=2048), q: str = Query("best"
     )
 
 
+# ---------------------------------------------------------------- background jobs
+# Big or long videos take minutes to prepare. Tunnels and proxies (Cloudflare) cut a request
+# that gives no answer for ~100 s, so the website starts a job, checks its progress, and
+# downloads the finished file with a separate, instant request.
+JOB_TTL = 30 * 60          # finished files are kept 30 minutes
+MAX_JOBS = 50
+_jobs: dict[str, dict] = {}
+_jobs_lock = threading.Lock()
+
+
+def _sweep_jobs() -> None:
+    now = time.time()
+    with _jobs_lock:
+        for jid, job in list(_jobs.items()):
+            if job["state"] in ("done", "error") and now - job["updated"] > JOB_TTL:
+                shutil.rmtree(job["tmp"], ignore_errors=True)
+                _jobs.pop(jid, None)
+
+
+def _run_job(job: dict) -> None:
+    fmt_opts, _kind = _format_for(job["q"])
+
+    def hook(d):
+        if d.get("status") == "downloading":
+            total = d.get("total_bytes") or d.get("total_bytes_estimate") or 0
+            done = d.get("downloaded_bytes") or 0
+            job["state"] = "downloading"
+            # several parts (video + audio) are downloaded one after another
+            job["progress"] = int(done * 100 / total) if total else None
+            job["updated"] = time.time()
+        elif d.get("status") == "finished":
+            job["state"] = "processing"
+            job["updated"] = time.time()
+
+    def work():
+        opts = _base_opts()
+        opts.update(fmt_opts)
+        opts.update({
+            "outtmpl": os.path.join(job["tmp"], "%(id)s.%(ext)s"),
+            "max_filesize": MAX_FILESIZE_MB * 1024 * 1024,
+            "concurrent_fragment_downloads": 4,
+            "progress_hooks": [hook],
+            "postprocessor_hooks": [lambda d: job.update(state="processing", updated=time.time())],
+        })
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            data = _unwrap(ydl.extract_info(job["url"], download=True))
+        files = [p for p in Path(job["tmp"]).iterdir() if p.is_file() and not p.name.endswith((".part", ".ytdl"))]
+        if not files:
+            raise yt_dlp.utils.DownloadError("file is larger than max-filesize or nothing was downloaded")
+        return data, max(files, key=lambda p: p.stat().st_size)
+
+    with _slots:   # waits in line when other downloads are running
+        job["state"] = "starting"
+        job["updated"] = time.time()
+        try:
+            data, path = _with_retry(work)
+            ext = path.suffix.lstrip(".") or "mp4"
+            job.update(state="done", path=str(path), filename=_safe_name(data.get("title"), ext),
+                       size=path.stat().st_size, progress=100, updated=time.time())
+        except Exception as e:  # noqa: BLE001
+            shutil.rmtree(job["tmp"], ignore_errors=True)
+            job.update(state="error", error=_friendly_error(e), updated=time.time())
+
+
+def _job_view(jid: str, job: dict) -> dict:
+    out = {"id": jid, "state": job["state"], "progress": job.get("progress")}
+    if job["state"] == "done":
+        out.update(filename=job["filename"], size=job["size"], file=f"/api/file/{jid}")
+    if job["state"] == "error":
+        out["error"] = job["error"]
+    return out
+
+
+@app.get("/api/prepare")
+async def prepare(url: str = Query(..., max_length=2048), q: str = Query("best", max_length=10)):
+    url = await run_in_threadpool(_check_url, url)
+    _format_for(q)  # validates q
+    _sweep_jobs()
+    with _jobs_lock:
+        for jid, job in _jobs.items():   # same video + quality already running or ready
+            if job["url"] == url and job["q"] == q and job["state"] != "error":
+                return _job_view(jid, job)
+        if sum(1 for j in _jobs.values() if j["state"] not in ("done", "error")) >= MAX_JOBS:
+            raise HTTPException(429, "The server is very busy. Please try again in a few minutes.")
+        jid = os.urandom(9).hex()
+        job = {"url": url, "q": q, "state": "queued", "progress": None,
+               "tmp": tempfile.mkdtemp(prefix="vd_"), "updated": time.time()}
+        _jobs[jid] = job
+    threading.Thread(target=_run_job, args=(job,), daemon=True).start()
+    return _job_view(jid, job)
+
+
+@app.get("/api/job/{jid}")
+async def job_status(jid: str):
+    job = _jobs.get(jid)
+    if not job:
+        raise HTTPException(404, "This download has expired. Please start it again.")
+    return _job_view(jid, job)
+
+
+@app.get("/api/file/{jid}")
+async def job_file(jid: str):
+    job = _jobs.get(jid)
+    if not job or job["state"] != "done" or not Path(job.get("path", "")).is_file():
+        raise HTTPException(404, "This download has expired. Please start it again.")
+    job["updated"] = time.time()
+    return FileResponse(job["path"], filename=job["filename"], media_type="application/octet-stream")
+
+
 @app.exception_handler(HTTPException)
 async def http_error(request, exc: HTTPException):
     # A download link opened in the browser shows a readable page instead of JSON.
-    if request.url.path == "/api/download" and "text/html" in request.headers.get("accept", ""):
+    if request.url.path.startswith(("/api/download", "/api/file")) and "text/html" in request.headers.get("accept", ""):
         msg = html.escape(str(exc.detail))
         page = (
             '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
