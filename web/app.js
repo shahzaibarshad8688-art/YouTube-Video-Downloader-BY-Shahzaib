@@ -65,25 +65,29 @@
   }
 
   // ---- server status
+  // 1) Own server (this PC via go-online.bat, address in web/server.json): all sites incl. YouTube, all qualities.
+  // 2) When it is off: free public download servers (window.FREE_APIS): TikTok, Instagram, Facebook, X and more.
   const dot = $("status");
-  // On GitHub Pages the server address is read from web/server.json (written by go-online.bat)
   const onPages = /github\.io$/.test(location.hostname);
-  let onPagesWithoutServer = false;
+  let serverOk = false;
   function setStatus(on, text) { dot.className = "status " + (on ? "on" : "off"); dot.querySelector("em").textContent = text; }
-  function checkServer(tries) {
-    api("/api/health").then(() => { setStatus(true, "Online"); $("offline").hidden = true; })
-      .catch(() => {
-        setStatus(false, tries > 0 ? "Connecting…" : "Server offline");
-        if (tries > 0) setTimeout(() => checkServer(tries - 1), 5000); else $("offline").hidden = false;
-      });
-  }
+  setStatus(false, "Connecting…");
   const ready = (!API && onPages
     ? fetch("web/server.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json())
         .then((j) => { API = String((j && j.api) || "").replace(/\/+$/, ""); }).catch(() => {})
     : Promise.resolve()
-  ).then(() => {
-    if (onPages && !API) { onPagesWithoutServer = true; setStatus(false, "Server offline"); $("offline").hidden = false; }
-    else checkServer(6);
+  ).then(async () => {
+    if (onPages && !API) return;
+    if (new URLSearchParams(location.search).get("mode") === "free") return;   // test free mode
+    for (let i = 0; i < 2 && !serverOk; i++) {
+      try {
+        const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 6000);
+        const r = await fetch(API + "/api/health", { signal: ctl.signal }); clearTimeout(t);
+        serverOk = r.ok;
+      } catch (e) { /* offline */ }
+    }
+  }).then(() => {
+    setStatus(true, serverOk ? "Online" : "Online (free mode)");
   });
 
   $("paste").addEventListener("click", async () => {
@@ -95,21 +99,30 @@
   const pre = new URLSearchParams(location.search).get("url");
   if (pre) { input.value = pre; ready.then(() => form.requestSubmit()); }
 
+  const SITES = { "youtube.com": "YouTube", "youtu.be": "YouTube", "tiktok.com": "TikTok", "instagram.com": "Instagram",
+    "facebook.com": "Facebook", "fb.watch": "Facebook", "x.com": "X", "twitter.com": "X", "pinterest.com": "Pinterest", "pin.it": "Pinterest",
+    "reddit.com": "Reddit", "soundcloud.com": "SoundCloud", "dailymotion.com": "Dailymotion", "vimeo.com": "Vimeo", "twitch.tv": "Twitch",
+    "snapchat.com": "Snapchat", "bilibili.com": "Bilibili", "tumblr.com": "Tumblr", "streamable.com": "Streamable", "loom.com": "Loom" };
+  function siteOf(url) {
+    let h;
+    try { h = new URL(/^https?:\/\//i.test(url) ? url : "https://" + url).hostname.toLowerCase(); } catch (e) { return null; }
+    if (!h.includes(".")) return null;
+    const key = Object.keys(SITES).find((k) => h === k || h.endsWith("." + k));
+    return key ? SITES[key] : h.replace(/^www\./, "");
+  }
+
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     await ready;
     const url = input.value.trim();
     if (!url) return;
-    if (onPagesWithoutServer) {
-      say("The download server is offline right now. Please try again a bit later.", "err");
-      return;
-    }
     $("result").hidden = true;
+    if (!serverOk) { showFree(url); return; }
     go.disabled = true; go.textContent = "Searching…";
     say("Getting video details…");
     try {
       const info = await api("/api/info?url=" + encodeURIComponent(url));
-      current = { url: info.url || url, info };
+      current = { url: info.url || url, info, free: false };
       show(info);
       say("");
     } catch (err) {
@@ -118,6 +131,59 @@
       go.disabled = false; go.textContent = "Download";
     }
   });
+
+  // ---- free mode (public servers, no info lookup)
+  function showFree(url) {
+    const site = siteOf(url);
+    if (!site) { say("This does not look like a link. Copy the video link and paste it here.", "err"); return; }
+    if (site === "YouTube") {
+      say("YouTube is not available right now (the main server is offline). TikTok, Instagram, Facebook and X links work now. Please try YouTube a bit later.", "err");
+      return;
+    }
+    say("");
+    current = { url, free: true, site };
+    show({
+      site, title: "Your " + site + " video is ready", uploader: "Free download server", thumbnail: "",
+      options: [{ id: "auto", kind: "video", label: "Best quality" }, { id: "mp3", kind: "audio", label: "MP3" }],
+    });
+  }
+
+  async function freeLink(url, audio) {
+    const list = (window.FREE_APIS || []).map((s) => String(s).replace(/\/+$/, ""));
+    let lastErr = "";
+    for (const base of list) {
+      try {
+        const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 30000);
+        const r = await fetch(base + "/", {
+          method: "POST", signal: ctl.signal,
+          headers: { Accept: "application/json", "Content-Type": "application/json" },
+          body: JSON.stringify(audio ? { url, downloadMode: "audio", audioFormat: "mp3" } : { url, videoQuality: "1080" }),
+        });
+        clearTimeout(t);
+        const j = await r.json();
+        if (j.status === "tunnel") return { url: j.url };
+        if (j.status === "redirect") return { url: j.url, name: j.filename, direct: true };
+        if (j.status === "picker" && j.picker && j.picker.length) {
+          if (audio && j.audio) return { url: j.audio, name: j.audioFilename, direct: true };
+          const v = j.picker.find((p) => p.type === "video") || j.picker[0];
+          return { url: v.url, direct: true };
+        }
+        lastErr = (j.error && j.error.code) || j.status || "";
+      } catch (e) { lastErr = lastErr || "network"; }
+    }
+    if (/tiktok\.com/i.test(url)) {   // extra TikTok fallback
+      try {
+        const j = await (await fetch("https://www.tikwm.com/api/?hd=1&url=" + encodeURIComponent(url))).json();
+        if (j && j.code === 0 && j.data) {
+          const u = audio ? j.data.music : (j.data.hdplay || j.data.play);
+          if (u) return { url: /^https?:/.test(u) ? u : "https://www.tikwm.com" + u, name: "tiktok." + (audio ? "mp3" : "mp4"), direct: true };
+        }
+      } catch (e) { /* ignore */ }
+    }
+    if (/login|private|age/.test(lastErr)) throw new Error("This video is private or needs a login, so it can't be downloaded.");
+    if (/empty|unsupported|link/.test(lastErr)) throw new Error("No video found at this link. Check that the post has a video and is public.");
+    throw new Error("The free download servers are busy right now. Please try again in a minute.");
+  }
 
   function show(info) {
     const thumb = $("thumb");
@@ -147,13 +213,45 @@
     $("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
-  function startDownload(opt, btn) {
-    const link = API + "/api/download?url=" + encodeURIComponent(current.url) + "&q=" + encodeURIComponent(opt.id);
+  function clickLink(href) {
     const a = document.createElement("a");
-    a.href = link; a.rel = "noopener";
+    a.href = href; a.rel = "noopener";
     document.body.appendChild(a); a.click(); a.remove();
-    btn.classList.add("done"); btn.textContent = "Preparing…";
-    setTimeout(() => { btn.textContent = "Download"; }, 8000);
-    $("dlmsg").textContent = "Preparing your file… the download starts by itself in a few seconds (long or HD videos take longer). Keep this page open.";
+  }
+
+  // Files served straight from a site's CDN would open in a new page, so fetch them and save as a file.
+  async function saveBlob(url, name) {
+    try {
+      const r = await fetch(url);
+      if (!r.ok) return false;
+      const blob = await r.blob();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  async function startDownload(opt, btn) {
+    btn.classList.add("done"); btn.textContent = "Preparing…"; btn.disabled = true;
+    const done = () => setTimeout(() => { btn.textContent = "Download"; btn.disabled = false; }, 6000);
+    if (!current.free) {
+      clickLink(API + "/api/download?url=" + encodeURIComponent(current.url) + "&q=" + encodeURIComponent(opt.id));
+      $("dlmsg").textContent = "Preparing your file… the download starts by itself in a few seconds (long or HD videos take longer). Keep this page open.";
+      done();
+      return;
+    }
+    $("dlmsg").textContent = "Getting the file from the free server…";
+    try {
+      const f = await freeLink(current.url, opt.kind === "audio");
+      if (f.direct && await saveBlob(f.url, f.name || (current.site.toLowerCase() + (opt.kind === "audio" ? ".mp3" : ".mp4")))) { /* saved */ }
+      else clickLink(f.url);
+      $("dlmsg").textContent = "Download started. If the video opens in a new page instead, right-click (or long-press) it and choose Save video.";
+    } catch (err) {
+      $("dlmsg").textContent = "";
+      say(err.message, "err");
+    }
+    done();
   }
 })();
