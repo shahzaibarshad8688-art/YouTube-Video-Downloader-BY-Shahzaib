@@ -88,7 +88,24 @@
     }
   }).then(() => {
     setStatus(true, serverOk ? "Online" : "Online (free mode)");
+    if (!serverOk && onPages && new URLSearchParams(location.search).get("mode") !== "free") recheck();
   });
+
+  // In free mode keep looking for the PC server (it may be starting or have a new address).
+  function recheck() {
+    setTimeout(async () => {
+      try {
+        const j = await (await fetch("web/server.json?t=" + Date.now(), { cache: "no-store" })).json();
+        const base = String((j && j.api) || "").replace(/\/+$/, "");
+        if (base) {
+          const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 6000);
+          const r = await fetch(base + "/api/health", { signal: ctl.signal }); clearTimeout(t);
+          if (r.ok) { API = base; serverOk = true; setStatus(true, "Online"); return; }
+        }
+      } catch (e) { /* still offline */ }
+      recheck();
+    }, 30000);
+  }
 
   $("paste").addEventListener("click", async () => {
     try { input.value = (await navigator.clipboard.readText()).trim(); input.focus(); }
