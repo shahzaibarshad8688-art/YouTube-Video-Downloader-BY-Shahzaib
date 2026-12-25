@@ -154,7 +154,7 @@
     const site = siteOf(url);
     if (!site) { say("This does not look like a link. Copy the video link and paste it here.", "err"); return; }
     if (site === "YouTube") {
-      say("YouTube is not available right now (the main server is offline). TikTok, Instagram, Facebook and X links work now. Please try YouTube a bit later.", "err");
+      say("YouTube on the website needs the main server, which is offline right now. For YouTube use the free Android app (button below) — it works anytime. TikTok, Instagram, Facebook and X links work here now.", "err");
       return;
     }
     say("");
