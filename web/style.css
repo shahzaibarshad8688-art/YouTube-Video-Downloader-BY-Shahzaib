@@ -98,6 +98,20 @@ details p { color: var(--muted); margin: 8px 0 0; }
 .foot { border-top: 1px solid var(--line); background: #fff; margin-top: 40px; padding: 20px 0; text-align: center; color: var(--muted); font-size: 0.88rem; }
 .foot p { margin: 4px 0; }
 
+/* app */
+.navapp { background: var(--green2); color: #fff !important; padding: 6px 12px; border-radius: 6px; }
+.appbtn { display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 520px; margin: 18px auto 0; background: linear-gradient(90deg, #111827, #1f2937); color: #fff; text-decoration: none; border-radius: 12px; padding: 12px 18px; box-shadow: 0 8px 22px rgba(0,0,0,0.15); }
+.appbtn span { font-size: 1.4rem; line-height: 1; }
+.appbtn b { font-size: 1.08rem; }
+.appbtn small { color: #cbd5e1; font-size: 0.82rem; }
+.appbtn:hover { transform: translateY(-1px); }
+.appcard { background: linear-gradient(135deg, #f0fdf4, #ffffff); border: 2px solid #bbf7d0; border-radius: 16px; padding: 22px; }
+.ticks { list-style: none; padding: 0; margin: 10px 0 0; }
+.ticks li { padding-left: 26px; position: relative; margin: 6px 0; }
+.ticks li::before { content: "✓"; position: absolute; left: 0; color: var(--green); font-weight: 800; }
+.btn.big { font-size: 1.05rem; padding: 12px 22px; }
+.small-note { color: var(--muted); font-size: 0.85rem; margin-top: 10px; }
+
 @media (max-width: 760px) {
   .nav { display: none; }
   .status { margin-left: auto; }
