@@ -97,3 +97,13 @@ Only download videos you own or have permission to use. Downloading may break a 
 
 Built by **Shahzaib Arshad Khagga** — Software Engineer, Full-Stack Web Developer & AI Specialist.
 Portfolio: https://shahzaibarshad8688-art.github.io/Shahzaib-Arshad-Khagga/
+
+## YouTube says "confirm you're not a bot"?
+
+YouTube sometimes blocks a home PC's internet. Fix it with a cookies file:
+
+1. In Chrome, sign in to YouTube with a **spare Google account** (not your main one).
+2. Install the extension **Get cookies.txt LOCALLY**, open youtube.com, and export the cookies.
+3. Put the file (`cookies.txt` or `www.youtube.com_cookies.txt`) in this project folder, next to `start.bat`.
+
+The server picks it up automatically on the next download. The file is in `.gitignore`, so it is never uploaded. Keep it private: it works like a password for that account.

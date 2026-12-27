@@ -35,6 +35,18 @@ WEB_DIR = ROOT / "web"
 MAX_FILESIZE_MB = int(os.getenv("MAX_FILESIZE_MB", "1024"))
 MAX_CONCURRENT = int(os.getenv("MAX_CONCURRENT_DOWNLOADS", "3"))
 COOKIES_FILE = os.getenv("COOKIES_FILE", "").strip()
+# Drop a YouTube cookies file in the project folder and it is used automatically
+# (helps when YouTube says "confirm you're not a bot"). Never commit it.
+COOKIE_NAMES = ("cookies.txt", "www.youtube.com_cookies.txt", "youtube.com_cookies.txt")
+
+
+def _cookie_file():
+    if COOKIES_FILE and Path(COOKIES_FILE).is_file():
+        return COOKIES_FILE
+    for n in COOKIE_NAMES:
+        if (ROOT / n).is_file():
+            return str(ROOT / n)
+    return None
 ALLOWED_ORIGINS = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "*").split(",") if o.strip()]
 FORCE_IPV4 = os.getenv("FORCE_IPV4", "1") != "0"   # many networks hang on IPv6
 HAS_FFMPEG = shutil.which("ffmpeg") is not None
@@ -92,8 +104,9 @@ def _base_opts() -> dict:
         opts["source_address"] = "0.0.0.0"
     if JS_RUNTIMES:
         opts["js_runtimes"] = JS_RUNTIMES
-    if COOKIES_FILE and Path(COOKIES_FILE).is_file():
-        opts["cookiefile"] = COOKIES_FILE
+    cf = _cookie_file()
+    if cf:
+        opts["cookiefile"] = cf
     return opts
 
 
