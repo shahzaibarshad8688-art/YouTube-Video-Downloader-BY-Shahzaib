@@ -208,15 +208,33 @@ object Engine {
         }
     }
 
-    private fun friendly(ctx: Context, e: Exception): String {
-        val m = (e.message ?: "").lowercase()
-        return when {
+    private fun friendly(ctx: Context, e: Exception): String = errorText(ctx, e, R.string.err_generic)
+
+    /** A plain-language reason plus the real yt-dlp error line, so problems can be diagnosed. */
+    fun errorText(ctx: Context, e: Throwable, fallback: Int): String {
+        val raw = e.message ?: e.toString()
+        val m = raw.lowercase()
+        val reason = when {
+            "not a bot" in m || "confirm you" in m -> ctx.getString(R.string.err_bot)
             "unsupported url" in m -> ctx.getString(R.string.err_unsupported)
             "private" in m || "sign in" in m || "login" in m || "cookies" in m -> ctx.getString(R.string.err_login)
             "unavailable" in m || "not available" in m || "404" in m -> ctx.getString(R.string.err_unavailable)
-            "unable to download" in m || "timed out" in m || "network" in m || "connection" in m -> ctx.getString(R.string.err_network)
+            "unable to download" in m || "timed out" in m || "network" in m || "connection" in m ||
+                "resolve" in m || "ssl" in m -> ctx.getString(R.string.err_network)
             "no space" in m -> ctx.getString(R.string.err_space)
-            else -> ctx.getString(R.string.err_generic)
+            else -> ctx.getString(fallback)
         }
+        val line = raw.lines().map { it.trim() }.lastOrNull { it.startsWith("ERROR") }
+            ?: raw.lines().map { it.trim() }.firstOrNull { it.isNotEmpty() } ?: ""
+        val detail = line.replace(Regex("\\s+"), " ").take(220)
+        return if (detail.isEmpty()) reason else "$reason\n\n" + ctx.getString(R.string.details) + " " + detail
+    }
+
+    /** After a failure, refresh yt-dlp right away (at most once an hour) in case a site changed. */
+    fun updateSoon(ctx: Context) {
+        val prefs = ctx.getSharedPreferences("engine", Context.MODE_PRIVATE)
+        if (System.currentTimeMillis() - prefs.getLong("forced", 0L) < 3600_000L) return
+        prefs.edit().putLong("forced", System.currentTimeMillis()).putLong("updated", 0L).apply()
+        scope.launch { try { updateIfOld(ctx) } catch (_: Exception) {} }
     }
 }

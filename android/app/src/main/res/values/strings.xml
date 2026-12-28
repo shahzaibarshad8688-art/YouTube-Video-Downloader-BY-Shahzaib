@@ -33,6 +33,8 @@
     <string name="err_space">Not enough storage space on the phone.</string>
     <string name="err_lookup">Could not read this link. Check it and try again.</string>
     <string name="err_generic">Download failed. Please try again or pick another quality.</string>
+    <string name="err_bot">YouTube blocked this internet connection for now (\"confirm you\'re not a bot\"). Switch Wi-Fi / mobile data and try again, or wait a while.</string>
+    <string name="details">Details:</string>
     <string name="how_title">How to download</string>
     <string name="how_text">1. Open the video in YouTube, TikTok, Instagram or Facebook.\n2. Tap Share → Shahzaib Downloader (or Copy link and press Paste here).\n3. Pick a quality. The file is saved in Downloads › Shahzaib Downloader.</string>
     <string name="legal">Only download videos you own or have permission to use. Respect copyright.</string>

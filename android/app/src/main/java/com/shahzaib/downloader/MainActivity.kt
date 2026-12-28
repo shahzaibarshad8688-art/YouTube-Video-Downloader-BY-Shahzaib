@@ -124,14 +124,8 @@ class MainActivity : Activity() {
     }
 
     private fun lookupError(e: Exception): String {
-        val m = (e.message ?: "").lowercase()
-        return when {
-            "unsupported url" in m -> getString(R.string.err_unsupported)
-            "private" in m || "sign in" in m || "login" in m -> getString(R.string.err_login)
-            "unavailable" in m || "not available" in m || "404" in m -> getString(R.string.err_unavailable)
-            "unable to download" in m || "network" in m || "timed out" in m -> getString(R.string.err_network)
-            else -> getString(R.string.err_lookup)
-        }
+        Engine.updateSoon(this)
+        return Engine.errorText(this, e, R.string.err_lookup)
     }
 
     private fun show(f: Found) {
