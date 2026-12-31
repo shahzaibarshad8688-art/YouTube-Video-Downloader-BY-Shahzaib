@@ -131,9 +131,11 @@ def _friendly_error(err: Exception) -> str:
     low = msg.lower()
     if "unsupported url" in low:
         return "This website or link is not supported."
+    if "not a bot" in low or "confirm you" in low:
+        return ("YouTube is busy on the website right now. Use the free Android app for YouTube: "
+                "it downloads on your own phone and works anytime.")
     if "private" in low or "login" in low or "sign in" in low or "cookies" in low:
-        return ("This video needs a login (private, age-restricted or the site asked to sign in). "
-                "The server owner can add a cookies file to allow it.")
+        return "This video is private or age-restricted, so it can't be downloaded here. Try the Android app."
     if "ip address is blocked" in low or "blocked in your country" in low or "geo restrict" in low or "geo-restrict" in low:
         return "This video is blocked for the server's location. Try another video or run the server in your own country."
     if ("not available" in low or "unavailable" in low or "removed" in low

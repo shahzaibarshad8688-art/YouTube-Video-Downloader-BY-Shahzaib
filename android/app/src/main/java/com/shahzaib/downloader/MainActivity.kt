@@ -31,6 +31,8 @@ import kotlinx.coroutines.withContext
 import java.net.URL
 
 class MainActivity : Activity() {
+    companion object { private const val REQ_LOGIN = 7 }
+
     private val ui: CoroutineScope = MainScope()
     private var lookupJob: Job? = null
     private var found: Found? = null
@@ -51,6 +53,8 @@ class MainActivity : Activity() {
     private lateinit var dlCancel: Button
     private lateinit var dlOpen: Button
     private lateinit var engine: TextView
+    private lateinit var loginBtn: Button
+    private lateinit var account: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,6 +65,13 @@ class MainActivity : Activity() {
         dlBox = findViewById(R.id.dlBox); dlTitle = findViewById(R.id.dlTitle); dlBar = findViewById(R.id.dlBar)
         dlText = findViewById(R.id.dlText); dlCancel = findViewById(R.id.dlCancel); dlOpen = findViewById(R.id.dlOpen)
         engine = findViewById(R.id.engine)
+        loginBtn = findViewById(R.id.loginBtn); account = findViewById(R.id.account)
+        loginBtn.setOnClickListener { openLogin() }
+        account.setOnClickListener {
+            if (Cookies.has(this)) { Cookies.clear(this); showAccount(); Toast.makeText(this, R.string.signed_out, Toast.LENGTH_SHORT).show() }
+            else openLogin()
+        }
+        showAccount()
 
         findViewById<Button>(R.id.paste).setOnClickListener { pasteLink() }
         go.setOnClickListener { search() }
@@ -105,6 +116,7 @@ class MainActivity : Activity() {
         (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(input.windowToken, 0)
         lookupJob?.cancel()
         resultBox.visibility = View.GONE
+        loginBtn.visibility = View.GONE
         Engine.reset()
         go.isEnabled = false; go.text = getString(R.string.searching)
         say(getString(R.string.getting_details), false)
@@ -117,6 +129,7 @@ class MainActivity : Activity() {
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 say(lookupError(e), true)
+                if (Engine.isBotError(e)) loginBtn.visibility = View.VISIBLE
             } finally {
                 go.isEnabled = true; go.text = getString(R.string.download)
             }
@@ -191,6 +204,20 @@ class MainActivity : Activity() {
                 say(s.message, true)
             }
         }
+    }
+
+    private fun openLogin() = startActivityForResult(Intent(this, LoginActivity::class.java), REQ_LOGIN)
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQ_LOGIN) return
+        showAccount()
+        if (Cookies.has(this) && input.text.isNotBlank()) search()
+    }
+
+    private fun showAccount() {
+        account.text = getString(if (Cookies.isSignedIn(this)) R.string.account_on else R.string.account_off)
     }
 
     private fun say(text: String, error: Boolean) {

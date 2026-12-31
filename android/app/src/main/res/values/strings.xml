@@ -35,6 +35,15 @@
     <string name="err_generic">Download failed. Please try again or pick another quality.</string>
     <string name="err_bot">YouTube blocked this internet connection for now (\"confirm you\'re not a bot\"). Switch Wi-Fi / mobile data and try again, or wait a while.</string>
     <string name="details">Details:</string>
+    <string name="err_wrong_apk">The download engine could not start on this device. On BlueStacks or other PC emulators install the x86_64 (or Universal) APK instead.</string>
+    <string name="login_button">Sign in to YouTube to fix this</string>
+    <string name="login_hint">Sign in to YouTube (a spare account is best), then tap Done.</string>
+    <string name="login_done">Done</string>
+    <string name="login_ok">Signed in. YouTube downloads will now use your account.</string>
+    <string name="login_not_yet">Not signed in yet (%1$d cookies saved). Try signing in again.</string>
+    <string name="account_on">YouTube: signed in ✓  (tap to sign out)</string>
+    <string name="account_off">YouTube blocked? Tap here to sign in</string>
+    <string name="signed_out">Signed out of YouTube.</string>
     <string name="how_title">How to download</string>
     <string name="how_text">1. Open the video in YouTube, TikTok, Instagram or Facebook.\n2. Tap Share → Shahzaib Downloader (or Copy link and press Paste here).\n3. Pick a quality. The file is saved in Downloads › Shahzaib Downloader.</string>
     <string name="legal">Only download videos you own or have permission to use. Respect copyright.</string>

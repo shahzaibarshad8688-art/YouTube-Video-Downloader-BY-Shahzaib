@@ -33,7 +33,12 @@ jobs:
       - name: Release signing key (optional secret)
         env:
           KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+          S1: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          S2: ${{ secrets.SIGNING_KEY_ALIAS }}
+          S3: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
+          st() { [ -n "$1" ] && echo set || echo MISSING; }
+          echo "::notice title=Signing secrets::SIGNING_KEYSTORE_B64=$(st "$KEYSTORE_B64") SIGNING_STORE_PASSWORD=$(st "$S1") SIGNING_KEY_ALIAS=$(st "$S2") SIGNING_KEY_PASSWORD=$(st "$S3")"
           if [ -n "$KEYSTORE_B64" ]; then
             echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
             echo "SIGNING_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"

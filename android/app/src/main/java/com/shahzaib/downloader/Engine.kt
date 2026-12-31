@@ -53,6 +53,7 @@ object Engine {
     private const val FOLDER = "Shahzaib Downloader"
 
     fun warmUp(ctx: Context) {
+        appCtx = ctx.applicationContext
         scope.launch {
             try {
                 ensureReady(ctx)
@@ -64,6 +65,7 @@ object Engine {
     }
 
     suspend fun ensureReady(ctx: Context) = initLock.withLock {
+        if (appCtx == null) appCtx = ctx.applicationContext
         if (ready) return@withLock
         _status.value = ctx.getString(R.string.engine_preparing)
         withContext(Dispatchers.IO) {
@@ -77,12 +79,13 @@ object Engine {
     /** Websites change often; a fresh yt-dlp keeps downloads working. Checked once a day. */
     private suspend fun updateIfOld(ctx: Context) {
         val prefs = ctx.getSharedPreferences("engine", Context.MODE_PRIVATE)
+        if (prefs.getString("channel", "") != "nightly") prefs.edit().putString("channel", "nightly").putLong("updated", 0L).apply()
         val last = prefs.getLong("updated", 0L)
         if (System.currentTimeMillis() - last < 24L * 3600 * 1000) return
         _status.value = ctx.getString(R.string.engine_updating)
         try {
             withContext(Dispatchers.IO) {
-                YoutubeDL.getInstance().updateYoutubeDL(ctx.applicationContext, YoutubeDL.UpdateChannel.STABLE)
+                YoutubeDL.getInstance().updateYoutubeDL(ctx.applicationContext, YoutubeDL.UpdateChannel.NIGHTLY)
             }
             prefs.edit().putLong("updated", System.currentTimeMillis()).apply()
         } catch (_: Exception) { /* offline: try next time */ }
@@ -94,7 +97,10 @@ object Engine {
         return if (v.isNullOrBlank()) ctx.getString(R.string.engine_ready) else ctx.getString(R.string.engine_version, v)
     }
 
+    @Volatile private var appCtx: Context? = null
+
     private fun baseOptions(r: YoutubeDLRequest) {
+        appCtx?.let { c -> if (Cookies.has(c)) r.addOption("--cookies", Cookies.file(c).absolutePath) }
         r.addOption("--no-playlist")
         r.addOption("--socket-timeout", "20")
         r.addOption("--retries", "5")
@@ -215,6 +221,8 @@ object Engine {
         val raw = e.message ?: e.toString()
         val m = raw.lowercase()
         val reason = when {
+            "libpython" in m || "exec format" in m || "no closing quote" in m || "syntax error" in m ->
+                ctx.getString(R.string.err_wrong_apk)
             "not a bot" in m || "confirm you" in m -> ctx.getString(R.string.err_bot)
             "unsupported url" in m -> ctx.getString(R.string.err_unsupported)
             "private" in m || "sign in" in m || "login" in m || "cookies" in m -> ctx.getString(R.string.err_login)
@@ -228,6 +236,11 @@ object Engine {
             ?: raw.lines().map { it.trim() }.firstOrNull { it.isNotEmpty() } ?: ""
         val detail = line.replace(Regex("\\s+"), " ").take(220)
         return if (detail.isEmpty()) reason else "$reason\n\n" + ctx.getString(R.string.details) + " " + detail
+    }
+
+    fun isBotError(e: Throwable): Boolean {
+        val m = (e.message ?: "").lowercase()
+        return "not a bot" in m || "confirm you" in m || ("sign in" in m && "youtube" in m)
     }
 
     /** After a failure, refresh yt-dlp right away (at most once an hour) in case a site changed. */
